@@ -25,6 +25,10 @@ function walk(o) { if (o && typeof o === 'object') { if (o.$wbEncrypted === 1 &&
 
 const roots = [];
 if (process.env.LOCALAPPDATA) roots.push(path.join(process.env.LOCALAPPDATA, 'CodeBuddyExtension', 'Data', 'Public'));
+if (process.platform === 'darwin') {
+  roots.push(path.join(os.homedir(), 'Library', 'Application Support', 'CodeBuddyExtension', 'Data', 'Public'));
+  roots.push(path.join(os.homedir(), 'Library', 'Application Support', 'WorkBuddy'));
+}
 roots.push(path.join(os.homedir(), '.workbuddy'));
 if (process.env.WORKBUDDY_CONFIG_DIR) roots.push(process.env.WORKBUDDY_CONFIG_DIR);
 if (process.env.APPDATA) roots.push(path.join(process.env.APPDATA, 'WorkBuddy'));

@@ -6,8 +6,6 @@
 别人装了并登录 WorkBuddy 即可直接用。"""
 import os, re, sys, json, uuid, glob, subprocess, threading
 import urllib.request, urllib.error
-import tkinter as tk
-from tkinter import ttk, scrolledtext
 
 ENDPOINT = "https://www.workbuddy.cn"
 WEBFETCH_PATH = "/agenttool/v1/webfetch"
@@ -35,8 +33,15 @@ def _run_ps(cmd):
 
 
 def find_workbuddy_app_exe():
-    """定位 WorkBuddy-app.exe(内含原生凭据模块的 Electron 主程序)。
-    优先用正在运行的进程路径; 否则从注册表启动器推导 versions\\*\\WorkBuddy-app.exe。"""
+    """定位 WorkBuddy Electron 主程序(Windows: WorkBuddy-app.exe; macOS: WorkBuddy.app/Contents/MacOS/Electron)。"""
+    if sys.platform == "darwin":
+        for app in (
+            "/Applications/WorkBuddy.app/Contents/MacOS/Electron",
+            os.path.expanduser("~/Applications/WorkBuddy.app/Contents/MacOS/Electron"),
+        ):
+            if os.path.exists(app):
+                return app
+        return None
     # 1) 正在运行的进程 ExecutablePath(用户场景: 已打开 WorkBuddy, 最可靠)
     p = _run_ps("Get-CimInstance Win32_Process -Filter \"Name='WorkBuddy-app.exe'\" "
                 "| Select-Object -First 1 -ExpandProperty ExecutablePath")
@@ -278,6 +283,15 @@ def _selftest():
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         _selftest()
+    if len(sys.argv) > 1:
+        query = " ".join(sys.argv[1:]).strip()
+        if _looks_like_url(query):
+            print(webfetch(query, "提取并返回该网页的主要正文内容"))
+        else:
+            print(agentic_search(query, on_progress=lambda m: print(m, file=sys.stderr)))
+        sys.exit(0)
+    import tkinter as tk
+    from tkinter import ttk, scrolledtext
     root = tk.Tk()
     try:
         from tkinter import font as _f
